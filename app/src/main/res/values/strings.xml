@@ -4,4 +4,6 @@
     <string name="title_activity_profile">profile</string>
     <string name="title_activity_spotify">SpotifyActivity</string>
     <string name="title_activity_card">CardActivity</string>
+    <string name="title_activity_registter">RegistterActivity</string>
+    <string name="title_activity_dashboard">DashboardActivity</string>
 </resources>

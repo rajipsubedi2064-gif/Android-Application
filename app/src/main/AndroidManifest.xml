@@ -24,7 +24,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".LoginActivity"
+            android:name=".view.LoginActivity"
             android:exported="true"
             android:label="@string/title_activity_login"
             android:theme="@style/Theme.MyApplication"
@@ -36,23 +36,41 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".ProfileActivity"
+            android:name=".view.ProfileActivity"
             android:exported="false"
             android:label="@string/title_activity_profile"
             android:theme="@style/Theme.MyApplication"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".SpotifyActivity"
+            android:name=".view.SpotifyActivity"
             android:exported="false"
             android:label="@string/title_activity_spotify"
             android:theme="@style/Theme.MyApplication"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".CardActivity"
+            android:name=".view.CardActivity"
             android:exported="false"
             android:label="@string/title_activity_card"
             android:theme="@style/Theme.MyApplication"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".view.RegistterActivity"
+            android:exported="false"
+            android:label="@string/title_activity_registter"
+            android:theme="@style/Theme.MyApplication"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".view.DashboardActivity"
+            android:exported="true"
+            android:label="@string/title_activity_dashboard"
+            android:theme="@style/Theme.MyApplication"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
     </application>
 
 </manifest>
