@@ -1,7 +1,9 @@
 package com.example.myapplication.view
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -22,6 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -29,6 +32,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -43,6 +47,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -50,7 +56,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.myapplication.R
+import com.example.myapplication.model.UserModel
+import com.example.myapplication.repository.UserRepo
+import com.example.myapplication.repository.UserRepoImpl
 import com.example.myapplication.ui.theme.MyApplicationTheme
+import com.example.myapplication.viewmodel.UserViewModel
 
 class LoginActivity : ComponentActivity() {
 
@@ -67,18 +77,48 @@ class LoginActivity : ComponentActivity() {
     }
 }
 
+
+
 @Composable
 fun LoginBody() {
 
     val context = LocalContext.current
+    val sharedPreference = context.getSharedPreferences("User", Context.MODE_PRIVATE)
 
-    var userName by remember {
-        mutableStateOf("")
+    var email by remember {
+        mutableStateOf(sharedPreference.getString("email", "") ?: "")
     }
 
     var password by remember {
-        mutableStateOf("")
+        mutableStateOf(sharedPreference.getString("password", "") ?: "")
     }
+
+    var rememberMe by remember {
+        mutableStateOf(!sharedPreference.getString("email", "").isNullOrEmpty())
+    }
+
+    val isPreview = LocalInspectionMode.current
+    val userViewModel = remember {
+        UserViewModel(
+            if (isPreview) {
+                object : UserRepo {
+                    override fun login(email: String, password: String, callback: (Boolean, String) -> Unit) {}
+                    override fun register(email: String, password: String, callback: (Boolean, String, String?) -> Unit) {}
+                    override fun logout(callback: (Boolean, String) -> Unit) {}
+                    override fun forgetPassword(email: String, callback: (Boolean, String) -> Unit) {}
+                    override fun addUserToDatabase(id: String, model: UserModel, callback: (Boolean, String) -> Unit) {}
+                    override fun getUserById(id: String, callback: (Boolean, String, UserModel?) -> Unit) {}
+                    override fun getAllUser(callback: (Boolean, String, List<UserModel>?) -> Unit) {}
+                    override fun editProfile(id: String, model: UserModel, callback: (Boolean, String) -> Unit) {}
+                    override fun deleteUser(id: String, callback: (Boolean, String) -> Unit) {}
+                    override fun getCurrentUser(): String? = null
+                }
+            } else {
+                UserRepoImpl()
+            }
+        )
+    }
+
 
     Column(
         modifier = Modifier
@@ -158,14 +198,15 @@ fun LoginBody() {
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        // Username Field
+        // Email Field
         TextFields(
-            value = userName,
-            onValueChange = { name ->
-                userName = name
+            value = email,
+            onValueChange = { text ->
+                email = text
             },
-            label = "Username",
-            placeholder = "Enter your username"
+            label = "Email",
+            placeholder = "Enter your email",
+            modifier = Modifier.fillMaxWidth().testTag("email")
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -177,21 +218,72 @@ fun LoginBody() {
                 password = pass
             },
             label = "Password",
-            placeholder = "Enter your password"
+            placeholder = "Enter your password",
+            modifier = Modifier.fillMaxWidth().testTag("password")
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(12.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Checkbox(
+                    checked = rememberMe,
+                    onCheckedChange = { rememberMe = it }
+                )
+                Text(
+                    text = "Remember Me",
+                    fontSize = 12.sp,
+                    color = Color.Gray
+                )
+            }
 
+            Text(
+                text = "Forgot Password?",
+                color = Color.Blue,
+                fontSize = 12.sp,
+                modifier = Modifier.clickable {
+                    val intent = Intent(context, ForgetActivity::class.java)
+                    context.startActivity(intent)
+                }
+            )
+        }
+        Spacer(modifier = Modifier.height(16.dp))
         // Sign In Button
         Button(
             onClick = {
+                val editor = sharedPreference.edit()
+                if (rememberMe) {
+                    editor.putString("email", email)
+                    editor.putString("password", password)
+                    editor.apply()
+                } else {
+                    editor.remove("email")
+                    editor.remove("password")
+                    editor.apply()
+                }
 
-                // Login button action
+                userViewModel.login(email, password) { success, message ->
+
+                    if (success) {
+                        val intent = Intent(context, DashboardActivity::class.java).apply {
+                            putExtra("email", email)
+                        }
+                        context.startActivity(intent)
+                    }else{
+                        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                    }
+                }
 
             },
             modifier = Modifier
                 .fillMaxWidth()
-                .height(50.dp),
+                .height(50.dp)
+                .testTag("loginButton"),
 
             shape = RoundedCornerShape(12.dp),
 
@@ -249,6 +341,7 @@ fun TextFields(
     onValueChange: (String) -> Unit,
     label: String,
     placeholder: String,
+    modifier: Modifier = Modifier,
     colors: TextFieldColors = OutlinedTextFieldDefaults.colors()
 ) {
 
@@ -264,7 +357,7 @@ fun TextFields(
             Text(placeholder)
         },
 
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier,
 
         shape = RoundedCornerShape(12.dp),
 
@@ -326,7 +419,6 @@ fun SocialMediaCard(
         }
     }
 }
-
 
 // Preview
 @Preview(showBackground = true)

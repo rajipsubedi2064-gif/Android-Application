@@ -5,18 +5,18 @@ import com.example.myapplication.model.UserModel
 interface UserRepo {
     fun login(
         email: String, password: String,
-        callback: (String, Boolean) -> Unit
+        callback: (Boolean, String) -> Unit
     )
     fun register(
         email: String, password: String,
         callback: (Boolean, String, String?) -> Unit
     )
     fun logout(
-        callback: (String, Boolean) -> Unit
+        callback: (Boolean, String) -> Unit
     )
-    fun forgotPassword(
+    fun forgetPassword(
         email: String,
-        callback: (String, Boolean) -> Unit
+        callback: (Boolean, String) -> Unit
     )
     fun addUserToDatabase(
         id: String, model: UserModel,
@@ -37,4 +37,6 @@ interface UserRepo {
         id: String,
         callback: (Boolean, String) -> Unit
     )
+
+    fun getCurrentUser():String?
 }

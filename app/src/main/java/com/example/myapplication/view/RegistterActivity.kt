@@ -1,7 +1,9 @@
 package com.example.myapplication.view
 
+import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -34,13 +36,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.myapplication.R
+import com.example.myapplication.model.UserModel
+import com.example.myapplication.repository.UserRepo
+import com.example.myapplication.repository.UserRepoImpl
 import com.example.myapplication.ui.theme.MyApplicationTheme
+import com.example.myapplication.viewmodel.UserViewModel
 
 class RegistterActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -57,10 +64,33 @@ class RegistterActivity : ComponentActivity() {
 @Composable
 fun RegisterBody() {
     val context = LocalContext.current
+    val activity = context as? Activity
     var userName by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var confirmPassword by remember { mutableStateOf("") }
+
+    val isPreview = LocalInspectionMode.current
+    val userViewModel = remember {
+        UserViewModel(
+            if (isPreview) {
+                object : UserRepo {
+                    override fun login(email: String, password: String, callback: (Boolean, String) -> Unit) {}
+                    override fun register(email: String, password: String, callback: (Boolean, String, String?) -> Unit) {}
+                    override fun logout(callback: (Boolean, String) -> Unit) {}
+                    override fun forgetPassword(email: String, callback: (Boolean, String) -> Unit) {}
+                    override fun addUserToDatabase(id: String, model: UserModel, callback: (Boolean, String) -> Unit) {}
+                    override fun getUserById(id: String, callback: (Boolean, String, UserModel?) -> Unit) {}
+                    override fun getAllUser(callback: (Boolean, String, List<UserModel>?) -> Unit) {}
+                    override fun editProfile(id: String, model: UserModel, callback: (Boolean, String) -> Unit) {}
+                    override fun deleteUser(id: String, callback: (Boolean, String) -> Unit) {}
+                    override fun getCurrentUser(): String? = null
+                }
+            } else {
+                UserRepoImpl()
+            }
+        )
+    }
 
     Column(
         modifier = Modifier
@@ -166,7 +196,30 @@ fun RegisterBody() {
         Spacer(modifier = Modifier.height(24.dp))
 
         Button(
-            onClick = { },
+            onClick = {
+                if (email.isNotBlank() && password.isNotBlank()) {
+                    userViewModel.register(email, password) { success, message, userId ->
+                        if (success && userId != null) {
+                            val model = UserModel(
+                                id = userId,
+                                name = userName,
+                                email = email,
+                                password = password
+                            )
+                            userViewModel.addUserToDatabase(userId, model) { dbSuccess, dbMessage ->
+                                Toast.makeText(context, dbMessage, Toast.LENGTH_SHORT).show()
+                                if (dbSuccess) {
+                                    activity?.finish()
+                                }
+                            }
+                        } else {
+                            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                } else {
+                    Toast.makeText(context, "Please fill all fields", Toast.LENGTH_SHORT).show()
+                }
+            },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(50.dp),

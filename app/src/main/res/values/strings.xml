@@ -6,4 +6,10 @@
     <string name="title_activity_card">CardActivity</string>
     <string name="title_activity_registter">RegistterActivity</string>
     <string name="title_activity_dashboard">DashboardActivity</string>
+    <string name="title_activity_forget">ForgetActivity</string>
+    <string name="title_activity_home_screen">HomeScreenActivity</string>
+    <string name="title_activity_profile1">Profile1Activity</string>
+    <string name="title_activity_product">ProductActivity</string>
+    <string name="title_activity_calculator">CalculatorActivity</string>
+    <string name="title_activity_calculator1">Calculator1Activity</string>
 </resources>

@@ -6,11 +6,12 @@
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="@drawable/img"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.MyApplication">
+        android:theme="@style/Theme.MyApplication"
+        tools:replace="android:fullBackupContent">
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -63,6 +64,54 @@
             android:name=".view.DashboardActivity"
             android:exported="true"
             android:label="@string/title_activity_dashboard"
+            android:theme="@style/Theme.MyApplication"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".view.ForgetActivity"
+            android:exported="true"
+            android:label="@string/title_activity_forget"
+            android:theme="@style/Theme.MyApplication"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".view.HomeScreenActivity"
+            android:exported="false"
+            android:label="@string/title_activity_home_screen"
+            android:theme="@style/Theme.MyApplication"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".view.Profile1Activity"
+            android:exported="false"
+            android:label="@string/title_activity_profile1"
+            android:theme="@style/Theme.MyApplication"
+            android:windowSoftInputMode="adjustResize" />
+<!--        <activity-->
+<!--            android:name=".view.ProductActivity"-->
+<!--            android:exported="false"-->
+<!--            android:label="@string/title_activity_product"-->
+<!--            android:theme="@style/Theme.MyApplication"-->
+<!--            android:windowSoftInputMode="adjustResize" />-->
+<!--        <activity-->
+<!--            android:name=".view.CalculatorActivity"-->
+<!--            android:exported="false"-->
+<!--            android:label="@string/title_activity_calculator"-->
+<!--            android:theme="@style/Theme.MyApplication"-->
+<!--            android:windowSoftInputMode="adjustResize" />-->
+        <activity
+            android:name=".view.Calculator1Activity"
+            android:exported="true"
+            android:label="@string/title_activity_calculator1"
             android:theme="@style/Theme.MyApplication"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
